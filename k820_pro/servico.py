@@ -37,6 +37,7 @@ def _enviar(cabo, sem_fio):
 
 
 def aplicar_luz(il: P.Iluminacao):
+    il.validar()
     _enviar(lambda: P.sequencia_iluminacao(il), lambda: P.sem_fio_iluminacao(il))
 
 
@@ -90,6 +91,7 @@ def remapear(estado: Estado, nome, acao):
 
 def aplicar_ajustes(estado: Estado, **mudancas):
     novos = dataclasses.replace(estado.ajustes, **mudancas)
+    novos.validar()
     _enviar(lambda: P.sequencia_ajustes(novos), lambda: P.sem_fio_ajustes(novos))
     estado.ajustes = novos
     estado.salvar()
