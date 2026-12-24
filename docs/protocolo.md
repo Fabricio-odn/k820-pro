@@ -56,6 +56,7 @@ Não aparece nas nossas capturas pelo cabo. O pacote veio do [ak820-center](http
 - A resposta vista foi `ff`. O ak820-center interpreta como "no cabo, cheia"; não confirmamos se muda durante a carga, então o programa só diz "No cabo".
 - Pelo dongle, o comando `20` devolve a carga (1 a 100) no byte 3, segundo três projetos independentes. Neste teclado ele vem sempre `00`, mesmo acordado: foi assim na `sessao3-dongle.log` e em novo teste em 24/12/2026.
 - Por Bluetooth o teclado tem o serviço de bateria padrão (GATT `180f`) e informa a porcentagem: 98% no teste de 24/12/2026. O programa a lê do BlueZ (`k820_pro/bluetooth.py`), sem mandar nada ao teclado.
+- Por Bluetooth não há canal de configuração (leitura dos serviços em 24/12/2026). O descritor HID só tem teclado, mouse, multimídia, energia e o botão giratório, sem a usage page `ff60` do dongle. O serviço `fee0`/`fee1` se descreve como "OTA Channel", de atualização de firmware: **não escrever nele**. Há ainda um relatório feature (id 6, 1 byte, valor `00`) que não aparece no descritor e tem função desconhecida.
 - Nenhum comando conhecido informa tempo restante ou se está carregando. O programa estima o tempo pelas leituras guardadas (`k820_pro/bateria.py`).
 
 ### Relógio (dados)
