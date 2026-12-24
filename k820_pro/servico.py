@@ -8,6 +8,8 @@ from datetime import datetime
 
 from . import acoes as A
 from . import protocolo as P
+from . import bluetooth
+from .bateria import Leitura, interpretar
 from .dispositivo import ErroTeclado, conectar
 from .i18n import t
 from .estado import Estado
@@ -93,20 +95,45 @@ def aplicar_ajustes(estado: Estado, **mudancas):
     estado.salvar()
 
 
+def aplicar_perfil(estado: Estado, perfil):
+    """Grava no teclado o que o perfil tem de diferente; a luz vai sempre, e por último."""
+    if perfil.teclas != estado.teclas:
+        aplicar_teclas(estado, perfil.teclas)
+    if perfil.ajustes != estado.ajustes:
+        aplicar_ajustes(estado, **dataclasses.asdict(perfil.ajustes))
+    if perfil.modo == "cores":
+        aplicar_cores(estado, perfil.cores, perfil.brilho_cores)
+    else:
+        aplicar_luz(perfil.luz)
+        estado.cores = dict(perfil.cores)  # só a lista guardada; a tabela vai inteira quando for usada
+        estado.salvar()
+
+
 def acertar_relogio(momento=None):
     momento = momento or datetime.now()
     _enviar(lambda: P.sequencia_relogio(momento), lambda: P.sem_fio_relogio(momento))
     return momento
 
 
-def teclado_acordado():
-    """Pelo dongle: True se o teclado responde, False se não. Pelo cabo (ou sem
-    conexão nenhuma), None: não há o que perguntar."""
+def consultar():
+    """(acordado, leitura da bateria). acordado é None sem cabo nem dongle, e False quando o
+    dongle está ligado mas o teclado não responde. Se o USB não der a porcentagem e o teclado
+    estiver no Bluetooth, vale a de lá. A leitura é None quando não houve resposta nenhuma."""
+    acordado = leitura = modo = None
     try:
         with conectar() as tec:
-            return tec.presente() if tec.modo == "dongle" else None
+            modo = tec.modo
+            try:
+                acordado, leitura = True, interpretar(tec.bateria(), modo)
+            except ErroTeclado:
+                acordado = modo == "cabo"
     except ErroTeclado:
-        return None
+        pass
+    if leitura is None or leitura.porcentagem is None:
+        pct = bluetooth.carga()
+        if pct is not None:
+            leitura = Leitura("cabo" if modo == "cabo" else "bluetooth", pct)
+    return acordado, leitura
 
 
 def enviar_tela(caminho, modo="cortar", progresso=None):

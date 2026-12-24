@@ -8,8 +8,8 @@ PASTA = Path(__file__).resolve().parent.parent / "k820_pro" / "gui"
 def test_folhas_existem_e_tem_as_cores():
     escuro = (PASTA / "estilo.css").read_text()
     claro = (PASTA / "estilo-claro.css").read_text()
-    assert "--window-bg-color: #0E0E10" in escuro and "--accent-bg-color: #FFFFFF" in escuro
-    assert "--window-bg-color: #FAFAFA" in claro and "--accent-bg-color: #0E0E10" in claro
+    assert "--window-bg-color: #0E0E10" in escuro and "--accent-bg-color: #F2C230" in escuro
+    assert "--window-bg-color: #FAFAFA" in claro and "--accent-bg-color: #F2C230" in claro
 
 
 def _gtk():

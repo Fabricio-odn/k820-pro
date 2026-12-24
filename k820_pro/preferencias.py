@@ -1,4 +1,4 @@
-"""Preferências da interface (tema, versão do teclado e idioma), em
+"""Preferências da interface (tema, versão do teclado, idioma e prévia 3D ou 2D), em
 ~/.config/k820-pro/preferencias.json.
 
 Valores estranhos voltam ao padrão campo a campo; o app nunca deixa de abrir por
@@ -13,6 +13,7 @@ from . import i18n
 from .estado import caminho_padrao as _caminho_estado
 
 TEMAS = ("escuro", "claro")
+VISTAS = ("3d", "2d")
 
 
 def versoes_validas():
@@ -32,6 +33,7 @@ class Preferencias:
     tema: str = "escuro"
     versao: str = "neutro"
     idioma: str | None = None
+    vista: str = "3d"
 
     @classmethod
     def carregar(cls, caminho=None):
@@ -56,6 +58,8 @@ class Preferencias:
             p.versao = dados["versao"]
         if isinstance(dados.get("idioma"), str) and dados["idioma"] in i18n.IDIOMAS:
             p.idioma = dados["idioma"]
+        if isinstance(dados.get("vista"), str) and dados["vista"] in VISTAS:
+            p.vista = dados["vista"]
         return p
 
     def salvar(self, caminho=None):

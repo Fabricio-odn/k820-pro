@@ -1,4 +1,4 @@
-/* Componentes do K820 Pro Studio, no desenho do dazz-mouse. As cores vêm das
+/* Componentes do K820 Pro Studio. As cores vêm das
    variáveis de cada tema (estilo.css e estilo-claro.css). */
 
 .titulo-pagina {
@@ -57,20 +57,102 @@ button.suggested-action {
   color: var(--accent-fg-color);
 }
 
-.barra-lateral {
+/* trilho de seções */
+.trilho {
   background-color: var(--sidebar-bg-color);
   border-right: 1px solid var(--border-color);
+  padding: 8px;
 }
 
-.barra-lateral row {
-  min-height: 44px;
-  border-radius: 8px;
+.trilho list {
+  background: none;
+}
+
+.trilho label {
+  font-size: 11px;
+}
+
+.trilho row {
+  min-width: 44px;
+  min-height: 54px;
+  padding: 0 6px;
+  margin-bottom: 4px;
+  border-radius: 10px;
   color: var(--k820-secundario);
 }
 
-.barra-lateral row:selected {
+.trilho row:selected {
   background-color: var(--k820-lateral-selecionada);
+  color: var(--accent-color);
+}
+
+/* páginas de edição: teclado, painel ao lado e faixa embaixo */
+.palco {
+  padding: 20px 24px;
+}
+
+.palco.compacto {
+  padding: 16px 12px;
+}
+
+.painel {
+  background-color: var(--sidebar-bg-color);
+  border-left: 1px solid var(--border-color);
+}
+
+.painel.embaixo {
+  border-left: none;
+  border-top: 1px solid var(--border-color);
+}
+
+.conteudo-painel {
+  padding: 20px 18px;
+}
+
+.faixa {
+  border-top: 1px solid var(--border-color);
+  padding: 14px 18px 0 18px;
+}
+
+.efeito {
+  padding: 7px;
+  border-radius: 10px;
+  background-color: var(--card-bg-color);
+  border: 2px solid transparent;
+  color: var(--k820-secundario);
+  font-weight: 400;
+}
+
+.efeito:checked {
+  border-color: var(--accent-color);
   color: var(--window-fg-color);
+}
+
+.efeito picture,
+.perfil picture {
+  border-radius: 4px;
+}
+
+/* perfis no cabeçalho */
+.perfil {
+  background-color: var(--card-bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
+
+.perfil.em-uso {
+  border-color: var(--accent-color);
+}
+
+.perfil button {
+  background: none;
+  min-height: 32px;
+  padding: 0 10px 0 7px;
+}
+
+.perfil menubutton button {
+  padding: 0;
+  min-width: 26px;
 }
 
 /* teclas desenhadas na página Atalhos */
@@ -98,4 +180,30 @@ button.suggested-action {
   padding: 2px 8px;
   font-size: 11px;
   font-weight: 700;
+}
+
+.carga {
+  font-size: 40px;
+  font-weight: 700;
+  font-feature-settings: "tnum";
+}
+
+.barra-carga trough,
+.barra-carga progress {
+  min-height: 8px;
+  border-radius: 999px;
+}
+
+.barra-carga progress {
+  background-color: var(--accent-bg-color);
+}
+
+/* tabela dos níveis de resposta: a linha do nível em uso fica marcada */
+.linha-nivel {
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+
+.linha-nivel.em-uso {
+  background-color: var(--k820-lateral-selecionada);
 }

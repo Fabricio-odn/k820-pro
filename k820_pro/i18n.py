@@ -162,9 +162,6 @@ TRADUCOES = {
     "5 minutos": {"en": "5 minutes", "zh": "5 分钟"},
     "30 minutos": {"en": "30 minutes", "zh": "30 分钟"},
     "Tempo de resposta das teclas": {"en": "Key response time", "zh": "按键响应时间"},
-    "Nível 1 é o mais rápido (~2-3 ms no cabo). Suba se alguma tecla repetir sozinha.": {
-        "en": "Level 1 is the fastest (~2-3 ms wired). Raise it if a key chatters.",
-        "zh": "1 级最快（有线约 2-3 毫秒）。如果按键连击，请调高。"},
     "Relógio da tela": {"en": "Screen clock", "zh": "屏幕时钟"},
     "Acertar com a hora do computador": {"en": "Sync with the computer clock", "zh": "与电脑时间同步"},
     "Acertar agora": {"en": "Sync now", "zh": "立即同步"},
@@ -176,6 +173,90 @@ TRADUCOES = {
     "Restaurar o padrão de fábrica?": {"en": "Reset to factory defaults?", "zh": "恢复出厂设置？"},
     "Cancelar": {"en": "Cancel", "zh": "取消"},
     "Teclado restaurado": {"en": "Keyboard reset", "zh": "键盘已恢复"},
+    # bateria
+    "Bateria": {"en": "Battery", "zh": "电池"},
+    "A carga é lida enquanto o programa está aberto.": {
+        "en": "The charge is read while the program is open.", "zh": "程序打开时会读取电量。"},
+    "Desconectado": {"en": "Disconnected", "zh": "未连接"},
+    "Conecte o teclado por Bluetooth (Fn + Q) para ler a carga.": {
+        "en": "Connect the keyboard over Bluetooth (Fn + Q) to read the charge.", "zh": "请通过蓝牙（Fn + Q）连接键盘以读取电量。"},
+    "No cabo": {"en": "On cable", "zh": "有线连接"},
+    "Ligado no cabo": {"en": "Plugged in", "zh": "已接入数据线"},
+    "Em uso, sem cabo": {"en": "In use, unplugged", "zh": "使用中，未接线"},
+    "O teclado não respondeu à consulta de bateria.": {
+        "en": "The keyboard did not answer the battery query.", "zh": "键盘未回应电量查询。"},
+    "Ligado no cabo, o teclado não informa a porcentagem. Veja a luz de carga: vermelha fixa é carregando, verde é carregada. Para ver a porcentagem, use o Bluetooth (Fn + Q).": {
+        "en": "On the cable the keyboard does not report the percentage. Check the charge light: solid red is charging, green is charged. To see the percentage, use Bluetooth (Fn + Q).",
+        "zh": "接线时键盘不报告电量百分比。请看充电指示灯：红灯常亮为充电中，绿灯为已充满。如需查看百分比，请使用蓝牙（Fn + Q）。"},
+    "Em uso, por Bluetooth": {"en": "In use, over Bluetooth", "zh": "使用中，蓝牙连接"},
+    "No Bluetooth: para mudar algo, use o cabo ou o dongle": {
+        "en": "On Bluetooth: to change settings, use the cable or the dongle", "zh": "蓝牙连接：如需更改设置，请使用数据线或接收器"},
+    "Sem resposta": {"en": "No answer", "zh": "无响应"},
+    "O teclado está dormindo ou desligado. Aperte uma tecla para ler a carga.": {
+        "en": "The keyboard is asleep or off. Press a key to read the charge.", "zh": "键盘已休眠或关闭。按任意键以读取电量。"},
+    "Lendo a carga": {"en": "Reading the charge", "zh": "正在读取电量"},
+    "Sem leitura": {"en": "No reading", "zh": "无读数"},
+    "Pelo dongle este teclado não informa a carga. Para ver a porcentagem, mude para o Bluetooth (Fn + Q) e volte com Fn + R.": {
+        "en": "Over the dongle this keyboard does not report the charge. To see the percentage, switch to Bluetooth (Fn + Q) and come back with Fn + R.", "zh": "此键盘通过接收器时不报告电量。如需查看百分比，请切换到蓝牙（Fn + Q），再用 Fn + R 切回。"},
+    "agora": {"en": "now", "zh": "刚刚"},
+    "há {d}": {"en": "{d} ago", "zh": "{d}前"},
+    "há {n} dias": {"en": "{n} days ago", "zh": "{n} 天前"},
+    "Última porcentagem lida": {"en": "Last percentage read", "zh": "上次读取的百分比"},
+    "Tempo estimado": {"en": "Estimated time", "zh": "预计时间"},
+    "O teclado só informa a porcentagem. O tempo é calculado pelo ritmo das leituras das últimas duas semanas e muda com o brilho da luz.": {
+        "en": "The keyboard only reports the percentage. The time is worked out from how fast the readings changed over the last two weeks, and depends on the light brightness.",
+        "zh": "键盘只报告百分比。时间根据最近两周读数的变化速度计算，并受灯光亮度影响。"},
+    "Até carregar por completo": {"en": "Until fully charged", "zh": "距离充满"},
+    "Uso restante": {"en": "Use left", "zh": "剩余使用时间"},
+    "cerca de {d}": {"en": "about {d}", "zh": "约 {d}"},
+    "precisa da porcentagem": {"en": "needs the percentage", "zh": "需要电量百分比"},
+    "medindo: aparece depois de a carga variar 3 pontos": {
+        "en": "measuring: shows once the charge changes by 3 points", "zh": "测量中：电量变化 3 个百分点后显示"},
+    "nenhuma até agora": {"en": "none so far", "zh": "暂无"},
+    "No cabo: o teclado não informa a porcentagem. Por Bluetooth ele informa (Fn + Q).": {
+        "en": "On cable: the keyboard does not report the percentage. Over Bluetooth it does (Fn + Q).", "zh": "有线连接：键盘不报告百分比。蓝牙连接时会报告（Fn + Q）。"},
+    "O teclado não respondeu. Aperte uma tecla e tente de novo.": {
+        "en": "The keyboard did not answer. Press a key and try again.", "zh": "键盘未响应。请按任意键后重试。"},
+    "Pelo dongle o teclado não informa a carga. Por Bluetooth ele informa (Fn + Q).": {
+        "en": "Over the dongle the keyboard does not report the charge. Over Bluetooth it does (Fn + Q).", "zh": "通过接收器时键盘不报告电量。蓝牙连接时会报告（Fn + Q）。"},
+    "bateria: {p}%": {"en": "battery: {p}%", "zh": "电量：{p}%"},
+    "carga completa em cerca de {d}": {"en": "fully charged in about {d}", "zh": "约 {d}后充满"},
+    "cerca de {d} de uso restante": {"en": "about {d} of use left", "zh": "约可再用 {d}"},
+    "mostra a carga da bateria": {"en": "show the battery charge", "zh": "显示电池电量"},
+    "O teclado não informou a bateria: {erro}": {
+        "en": "The keyboard did not report the battery: {erro}", "zh": "键盘未报告电量：{erro}"},
+    # teclado 3D
+    "Arraste para girar. Clique duas vezes para voltar à posição inicial.": {
+        "en": "Drag to rotate. Double-click to go back to the starting position.", "zh": "拖动旋转，双击恢复初始位置。"},
+    # tempo de resposta
+    "Ao ser apertado, o contato da tecla treme por alguns milésimos de segundo. O teclado espera esse tempo para não escrever a letra duas vezes: esperar menos responde antes, esperar mais filtra melhor.": {
+        "en": "When pressed, a key's contact bounces for a few thousandths of a second. The keyboard waits that long so the letter is not typed twice: a shorter wait responds sooner, a longer one filters better.",
+        "zh": "按下按键时，触点会抖动几毫秒。键盘会等待这段时间，避免同一字母输入两次：等待越短响应越快，越长过滤越好。"},
+    "Nível {n}": {"en": "Level {n}", "zh": "{n} 级"},
+    "{ms} ms no cabo": {"en": "{ms} ms wired", "zh": "有线 {ms} 毫秒"},
+    "O toque sai mais cedo. Bom para jogo, mas é o que mais deixa passar letra repetida.": {
+        "en": "Key presses register soonest. Good for games, but the most likely to let a repeated letter through.",
+        "zh": "按键响应最早。适合游戏，但最容易出现重复字母。"},
+    "Padrão de fábrica.": {"en": "Factory default.", "zh": "出厂默认。"},
+    "O primeiro a tentar quando uma tecla escreve duas vezes.": {
+        "en": "The first one to try when a key types twice.", "zh": "按键出现连击时首先尝试此级。"},
+    "Para repetição que continua no nível 3.": {
+        "en": "For repeats that persist at level 3.", "zh": "适用于 3 级仍有连击的情况。"},
+    "O filtro mais forte, para tecla com o contato gasto. O atraso pode ser notado em jogo.": {
+        "en": "The strongest filter, for keys with worn contacts. The delay may be noticeable in games.",
+        "zh": "过滤最强，适合触点磨损的按键。游戏中可能会感到延迟。"},
+    "Cabo USB": {"en": "USB cable", "zh": "USB 线"},
+    "Dongle 2.4 GHz": {"en": "2.4 GHz dongle", "zh": "2.4 GHz 接收器"},
+    "Bluetooth": {"en": "Bluetooth", "zh": "蓝牙"},
+    "Vale o filtro da tabela. É a ligação que menos soma atraso por conta própria.": {
+        "en": "The filter in the table applies. This connection adds the least delay of its own.",
+        "zh": "适用表中的过滤时间。此连接自身增加的延迟最少。"},
+    "Tem os mesmos cinco níveis e dá para trocar por aqui. O rádio soma um atraso próprio, que o nível não muda. Os valores em ms da tabela são os do cabo; não encontramos os do dongle.": {
+        "en": "Has the same five levels, and you can change them here. The radio adds its own delay, which the level does not change. The ms values in the table are for the cable; we found none for the dongle.",
+        "zh": "同样有五个等级，可在此更改。无线传输自身有延迟，不受等级影响。表中的毫秒值为有线数据；未找到接收器的数值。"},
+    "Não dá para trocar o nível por Bluetooth: grave antes pelo cabo ou pelo dongle. Não confirmamos se o teclado usa o nível gravado nesse modo. É a ligação com mais atraso das três.": {
+        "en": "The level cannot be changed over Bluetooth: save it first through the cable or the dongle. We have not confirmed whether the keyboard uses the saved level in this mode. It has the most delay of the three.",
+        "zh": "无法通过蓝牙更改等级：请先用数据线或接收器保存。尚未确认键盘在此模式下是否使用已保存的等级。三种连接中延迟最高。"},
     # atalhos
     "Atalhos de fábrica do teclado. Funcionam sem nenhum programa.": {
         "en": "The keyboard's built-in shortcuts. They work without any software.",
@@ -203,7 +284,6 @@ TRADUCOES = {
         "en": "Bluetooth 1, 2 or 3 (tap to switch; hold 3 s to pair)", "zh": "蓝牙 1、2 或 3（短按切换；长按 3 秒配对）"},
     "2.4 GHz (segure 3 s para parear com o dongle)": {
         "en": "2.4 GHz (hold 3 s to pair with the dongle)", "zh": "2.4 GHz（长按 3 秒与接收器配对）"},
-    "Cabo USB": {"en": "USB cable", "zh": "USB 数据线"},
     "Modo com fio: automático ao ligar o cabo": {"en": "Wired mode: automatic when the cable is plugged in", "zh": "有线模式：插入数据线后自动切换"},
     "Girar o botão": {"en": "Turn the knob", "zh": "旋转旋钮"},
     "Volume - / volume +": {"en": "Volume down / up", "zh": "音量 - / +"},
@@ -339,4 +419,43 @@ TRADUCOES = {
         "zh": "未找到键盘。请用 USB 数据线或 2.4 GHz 接收器连接 AK820 Pro。"},
     "Dongle conectado, teclado dormindo ou desligado: aperte uma tecla": {
         "en": "Dongle connected, keyboard asleep or off: press a key", "zh": "接收器已连接，键盘休眠或关闭：请按任意键"},
+    # layout com perfis, teste de teclas e histórico da bateria
+    "Desfazer": {"en": "Undo", "zh": "撤销"},
+    "Escolha um efeito abaixo para trocar": {"en": "Pick an effect below to change it", "zh": "在下方选择灯效即可切换"},
+    "{cor}, velocidade {v}": {"en": "{cor}, speed {v}", "zh": "{cor}，速度 {v}"},
+    "Salvo no perfil {nome}": {"en": "Saved in profile {nome}", "zh": "已保存到配置 {nome}"},
+    "Nenhum perfil em uso": {"en": "No profile in use", "zh": "未使用配置"},
+    "Teste de teclas": {"en": "Key test", "zh": "按键测试"},
+    "Teste": {"en": "Test", "zh": "测试"},
+    "Aperte as teclas uma por uma": {"en": "Press the keys one by one", "zh": "请逐个按下按键"},
+    "Responderam": {"en": "Responded", "zh": "已响应"},
+    "Última tecla": {"en": "Last key", "zh": "最后按键"},
+    "Repetiram sozinhas": {"en": "Repeated by themselves", "zh": "自行重复"},
+    "Teclas que escreveram duas vezes num toque só. Se aparecer alguma, suba o tempo de resposta em Ajustes.": {"en": "Keys that typed twice on a single press. If any shows up, raise the response time in Settings.", "zh": "一次按压输入两次的按键。如果出现，请在设置中提高响应时间。"},
+    "A tecla Fn não chega ao computador. Tecla remapeada acende no lugar da nova função, e o sistema pode ficar com atalhos como Super.": {"en": "The Fn key never reaches the computer. A remapped key lights up at its new function, and the system may keep shortcuts such as Super.", "zh": "Fn 键不会传到电脑。已改键的按键会在新功能的位置亮起，系统可能会占用 Super 等快捷键。"},
+    "Recomeçar": {"en": "Start over", "zh": "重新开始"},
+    "Nenhuma": {"en": "None", "zh": "无"},
+    "Espaço": {"en": "Space", "zh": "空格"},
+    "O que ela faz": {"en": "What it does", "zh": "按键功能"},
+    "Histórico": {"en": "History", "zh": "历史"},
+    "Leituras das últimas duas semanas. Tracejado é o tempo sem leitura.": {"en": "Readings from the last two weeks. Dashed means no readings.", "zh": "最近两周的读数。虚线表示没有读数的时段。"},
+    "O gráfico começa com a segunda leitura por Bluetooth.": {"en": "The chart starts with the second reading over Bluetooth.", "zh": "图表从第二次蓝牙读数开始显示。"},
+    "{tecla} direito": {"en": "Right {tecla}", "zh": "右 {tecla}"},
+    "Principal": {"en": "Main", "zh": "主要"},
+    "Renomear": {"en": "Rename", "zh": "重命名"},
+    "Apagar": {"en": "Delete", "zh": "删除"},
+    "Opções do perfil": {"en": "Profile options", "zh": "配置选项"},
+    "Gravar este perfil no teclado": {"en": "Write this profile to the keyboard", "zh": "将此配置写入键盘"},
+    "Novo perfil, copiado do que está em uso": {"en": "New profile, copied from the one in use", "zh": "新建配置（复制当前配置）"},
+    "Perfil {nome} no teclado": {"en": "Profile {nome} is on the keyboard", "zh": "配置 {nome} 已写入键盘"},
+    "Salvar": {"en": "Save", "zh": "保存"},
+    "Novo perfil": {"en": "New profile", "zh": "新建配置"},
+    "Renomear perfil": {"en": "Rename profile", "zh": "重命名配置"},
+    "Apagar o perfil {nome}?": {"en": "Delete profile {nome}?", "zh": "删除配置 {nome}？"},
+    "O teclado continua como está.": {"en": "The keyboard stays as it is.", "zh": "键盘保持不变。"},
+    "Não consegui salvar os perfis: {erro}": {"en": "Could not save the profiles: {erro}", "zh": "无法保存配置：{erro}"},
+    "Menu": {"en": "Menu", "zh": "菜单"},
+    "Luz": {"en": "Light", "zh": "灯光"},
+    "Firmware\n{v}": {"en": "Firmware\n{v}", "zh": "固件\n{v}"},
+    "Apaga do teclado a luz, as cores, as teclas remapeadas e os ajustes. Os perfis continuam salvos no computador.": {"en": "Erases the lighting, colors, remapped keys and settings from the keyboard. Profiles stay saved on the computer.", "zh": "清除键盘上的灯光、颜色、改键和设置。配置仍保存在电脑中。"},
 }

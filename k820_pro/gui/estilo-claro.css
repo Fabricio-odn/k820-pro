@@ -1,6 +1,5 @@
-/* Tema claro do K820 Pro Studio: preto e branco, como o dazz-mouse. Sem cor de
-   destaque; as únicas cores na tela são as de conteúdo (o teclado, a luz e o
-   GIF). Vermelho só para erro e para ações destrutivas. */
+/* Tema claro do K820 Pro Studio. O amarelo das teclas marca o que está em uso e a ação
+   principal; as outras cores na tela são de conteúdo (teclado, luz e imagem). */
 
 :root {
   --window-bg-color: #FAFAFA;
@@ -18,15 +17,10 @@
   --popover-fg-color: #18181B;
   --dialog-bg-color: #FFFFFF;
   --dialog-fg-color: #18181B;
-  --accent-bg-color: #0E0E10;
-  --accent-fg-color: #FFFFFF;
-  --accent-color: #0E0E10;
+  --accent-bg-color: #F2C230;
+  --accent-fg-color: #1B1604;
+  --accent-color: #7A5900;
   --k820-secundario: #6B6B73;
   --k820-lateral-selecionada: #E4E4E7;
   --border-color: #DCDCE0;
-}
-
-/* o seletor de abas fica com cara de botão marcado, sem roxo */
-viewswitcher button:checked {
-  background-color: #E4E4E7;
 }

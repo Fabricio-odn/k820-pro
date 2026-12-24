@@ -47,6 +47,17 @@ Pacote de controle: `04 cmd b2 00 00 00 00 00 b8 00...` (64 bytes). Depois de ca
 
 `[0, b1, 0, 0, 0, b5, sono, 0, resposta, 0..., AA, 55]`. Sono: 0 = nunca, 1 = 1 min, 2 = 5 min, 3 = 30 min. Resposta: nível 1 a 5. Padrão: b1 = 1, b5 = 0, sono = 2, resposta = 2. O significado de b1 e b5 é desconhecido (b5 virou 1 numa das capturas); são repassados como observados.
 
+O nível de resposta é o tempo de filtro do contato (debounce). Pelo cabo, segundo a [análise do software oficial feita por TheJenos](https://gist.github.com/TheJenos/9d5116a1dd6896388b4fb6f5fbf66ce7): 2-3, 5-6, 8-9, 13-14 e 17-18 ms, do nível 1 ao 5. Não medimos aqui, e não há valores conhecidos para o dongle.
+
+### Bateria
+
+Não aparece nas nossas capturas pelo cabo. O pacote veio do [ak820-center](https://github.com/Twyx22/ak820-center) e foi testado no `800a` (firmware 1.10) em 24/12/2026, com o aval do mantenedor: SET_FEATURE `20 01 00…` (64 bytes, sem o `04` e sem a sequência `18`/`02`), GET_FEATURE com report ID `20`, resposta `20 01 00 <carga>`.
+
+- A resposta vista foi `ff`. O ak820-center interpreta como "no cabo, cheia"; não confirmamos se muda durante a carga, então o programa só diz "No cabo".
+- Pelo dongle, o comando `20` devolve a carga (1 a 100) no byte 3, segundo três projetos independentes. Neste teclado ele vem sempre `00`, mesmo acordado: foi assim na `sessao3-dongle.log` e em novo teste em 24/12/2026.
+- Por Bluetooth o teclado tem o serviço de bateria padrão (GATT `180f`) e informa a porcentagem: 98% no teste de 24/12/2026. O programa a lê do BlueZ (`k820_pro/bluetooth.py`), sem mandar nada ao teclado.
+- Nenhum comando conhecido informa tempo restante ou se está carregando. O programa estima o tempo pelas leituras guardadas (`k820_pro/bateria.py`).
+
 ### Relógio (dados)
 
 `[0, 01, 5a, ano-2000, mês, dia, hora, minuto, segundo, 0, dia da semana (domingo = 0), 0..., AA, 55]`.
@@ -66,7 +77,7 @@ Cada pacote é um output report de 32 bytes: `[comando, tamanho, posição, dado
 | Comando | Uso | Dados |
 |---|---|---|
 | `02` | identificação | sem dados; a resposta traz `45 0c 0a 80` (VID/PID `0c45:800a`) e `10 01` (firmware 1.10) |
-| `20` | presença, a cada 15 s | `[00]` (tamanho 1) |
+| `20` | bateria e presença, a cada 15 s | `[00]` (tamanho 1); a resposta traz a carga no byte 3 (veja Bateria) |
 | `05` | iluminação | os 16 primeiros bytes do pacote de luz do cabo (até o `AA 55`) |
 | `05` + `14` | luz por tecla | `05` com o efeito `0x80`; depois a tabela de 576 bytes do cabo em 21 pacotes `14`: posições 0 a 19 com 28 bytes, posição 20 com 16 |
 | `03` | uma tecla | posição = índice da tecla; 4 bytes da ação, como no cabo. Para voltar ao padrão, o software manda `02 00 <código original> 00` |

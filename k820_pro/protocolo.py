@@ -322,6 +322,10 @@ def sequencia_restaurar():
 # (mesmo comando e posição) na mesma interface. Os dados são os mesmos do cabo:
 # o pacote de luz, a tabela de 576 bytes, os campos de ajustes e do relógio.
 # Não há tela nem restauração de fábrica pelo dongle (não observadas).
+# Bateria pelo cabo: sem o 04 na frente e sem a sequência INICIO/SALVAR. Não aparece nas
+# capturas (veio do ak820-center); testado no 800a com firmware 1.10 em 24/12/2026.
+CABO_BATERIA = bytes((0x20, 0x01)).ljust(64, b"\x00")
+
 SEM_FIO_TAM = 32
 SEM_FIO_DADOS = 28
 SF_INFO, SF_TECLA, SF_LUZ, SF_AJUSTES, SF_RELOGIO, SF_TABELA_LUZ, SF_PRESENCA = (
@@ -339,7 +343,8 @@ def quadro_sem_fio(comando, posicao=0, dados=b""):
 
 
 SEM_FIO_INFO = quadro_sem_fio(SF_INFO)
-# "está aí?": o software oficial manda a cada 15 s; só há eco com o teclado acordado
+# bateria (byte 3 da resposta) e, de quebra, "está aí?": só há eco com o teclado acordado.
+# O software oficial manda a cada 15 s
 SEM_FIO_PRESENCA = quadro_sem_fio(SF_PRESENCA, 0, b"\x00")
 
 

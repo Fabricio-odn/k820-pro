@@ -10,7 +10,7 @@ from ... import acoes as A  # noqa: E402
 from ... import servico as S  # noqa: E402
 from ...i18n import t  # noqa: E402
 from ...layout import POR_NOME  # noqa: E402
-from ..componentes import Colunas, Debounce, cabecalho_pagina, cartao, secao, segmentado  # noqa: E402
+from ..componentes import Debounce, Palco, secao, segmentado  # noqa: E402
 from ..teclado import Teclado, rotulo  # noqa: E402
 
 ATRASO_MS = 400
@@ -21,11 +21,12 @@ TECLAS_ALVO = sorted(A.TECLAS_HID, key=lambda n: (
 
 
 def nome_tecla(nome):
+    if nome == "espaco":
+        return t("Espaço")
     tec = POR_NOME.get(nome)
-    r = rotulo(tec) if tec else ""
-    if r and r.upper() != nome.upper():
-        return f"{r} ({nome})"
-    return nome.upper() if len(nome) <= 3 else nome
+    texto = rotulo(tec) if tec else nome.capitalize()
+    # Ctrl, Shift e Alt existem dos dois lados
+    return t("{tecla} direito", tecla=texto) if nome.endswith("_dir") and nome in A.MODIFICADORES else texto
 
 
 def nome_acao(acao):
@@ -34,26 +35,18 @@ def nome_acao(acao):
     return " + ".join(nome_tecla(p) for p in acao.split("+"))
 
 
-class PaginaTeclas(Gtk.Box):
+class PaginaTeclas(Palco):
     def __init__(self, janela):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=20)
         self.janela = janela
         self.debounce = Debounce(ATRASO_MS, self._gravar)
         self._carregando = False
-        self.append(cabecalho_pagina(t("Teclas"), t("Clique numa tecla e escolha o que ela deve fazer.")))
-
         self.teclado = Teclado(ao_mudar=lambda _s: self._tecla_escolhida(), bloqueadas={"fn"})
-        self.teclado.set_size_request(-1, 300)
-        self.append(cartao(self.teclado))
+        super().__init__(t("Teclas"), self.teclado)
 
-        # painel da tecla escolhida
-        painel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
-        self.titulo_tecla = Gtk.Label(xalign=0)
-        self.titulo_tecla.add_css_class("title-3")
-        painel.append(self.titulo_tecla)
+        painel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
         self.tipo = segmentado([("padrao", t("Padrão de fábrica")), ("tecla", t("Tecla ou atalho")),
-                                ("multimidia", t("Multimídia"))], lambda _k: self._controles_mudaram())
-        painel.append(secao(t("Tipo"), self.tipo))
+                                ("multimidia", t("Multimídia"))], lambda _k: self._controles_mudaram(), vertical=True)
+        painel.append(secao(t("O que ela faz"), self.tipo))
         self.alvo_tecla = Gtk.DropDown.new_from_strings([nome_tecla(n) for n in TECLAS_ALVO])
         self.alvo_tecla.set_enable_search(True)
         self.alvo_tecla.connect("notify::selected", lambda *_: self._controles_mudaram())
@@ -73,22 +66,20 @@ class PaginaTeclas(Gtk.Box):
         self.alvo_media.connect("notify::selected", lambda *_: self._controles_mudaram())
         self.secao_media = secao(t("Ação"), self.alvo_media)
         painel.append(self.secao_media)
-        self.painel = cartao(painel)
+        self.controles = painel
+        self.painel.append(painel)
 
         # lista do que já foi remapeado
         self.lista = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, css_classes=["boxed-list"])
-        direita = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        direita.append(secao(t("Teclas remapeadas"), self.lista))
-        self.colunas = Colunas(self.painel, direita, 340)
-        self.append(self.colunas)
-        self._tecla_escolhida()
-        self.atualizar_lista()
+        self.painel.append(secao(t("Teclas remapeadas"), self.lista))
+        self.recarregar()
 
     def teclados(self):
         return [self.teclado]
 
-    def definir_empilhado(self, empilhado):
-        self.colunas.definir_empilhado(empilhado)
+    def recarregar(self):
+        self.atualizar_lista()
+        self._tecla_escolhida()
 
     def ao_sair(self):
         self.debounce.disparar_agora()
@@ -97,9 +88,13 @@ class PaginaTeclas(Gtk.Box):
         return next(iter(self.teclado.selecao), None)
 
     def _tecla_escolhida(self):
+        self.debounce.disparar_agora()  # a troca pedida para a tecla anterior
         nome = self._tecla()
-        self.painel.set_sensitive(nome is not None)
-        self.titulo_tecla.set_label(nome_tecla(nome) if nome else t("Clique numa tecla e escolha o que ela deve fazer."))
+        self.controles.set_visible(nome is not None)
+        self.titulo.set_label(nome_tecla(nome) if nome else t("Teclas"))
+        atual = self.janela.estado.teclas.get(nome)
+        self.subtitulo.set_label("→ " + nome_acao(atual) if atual else t("Padrão de fábrica") if nome else
+                                 t("Clique numa tecla e escolha o que ela deve fazer."))
         self._carregando = True
         acao = self.janela.estado.teclas.get(nome) if nome else None
         if acao is None:
@@ -135,17 +130,17 @@ class PaginaTeclas(Gtk.Box):
     def _controles_mudaram(self):
         self._mostrar_secoes()
         if not self._carregando and self._tecla():
+            self._pedido = (self._tecla(), self._acao())
             self.debounce.tocar()
 
     def _gravar(self):
-        nome, acao = self._tecla(), self._acao()
-        if nome:
-            self.janela.executar(lambda: S.remapear(self.janela.estado, nome, acao),
-                                 depois=lambda _e: self.atualizar_lista())
+        nome, acao = self._pedido
+        self.janela.executar(lambda: S.remapear(self.janela.estado, nome, acao),
+                             depois=lambda _e: self.recarregar(), chave=("tecla", nome))
 
     def _desfazer(self, nome):
         self.janela.executar(lambda: S.remapear(self.janela.estado, nome, A.PADRAO),
-                             depois=lambda _e: (self.atualizar_lista(), self._tecla_escolhida()))
+                             depois=lambda _e: self.recarregar())
 
     def atualizar_lista(self):
         self.lista.remove_all()
@@ -161,7 +156,3 @@ class PaginaTeclas(Gtk.Box):
             b.connect("clicked", lambda _b, n=nome: self._desfazer(n))
             linha.add_suffix(b)
             self.lista.append(linha)
-
-    def ao_restaurar(self):
-        self.atualizar_lista()
-        self._tecla_escolhida()

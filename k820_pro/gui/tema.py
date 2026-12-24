@@ -1,4 +1,4 @@
-"""Tema da interface: escuro (padrão) ou claro, os dois em preto e branco.
+"""Tema da interface: escuro (padrão) ou claro, com o amarelo das teclas marcando o que está em uso.
 
 Troca o esquema de cores da libadwaita e a folha CSS na hora, sem reiniciar.
 """
@@ -44,7 +44,7 @@ class Tema:
         provedor = Gtk.CssProvider()
         provedor.load_from_path(str(Path(__file__).with_name(FOLHAS[nome])))
         # acima da prioridade de usuário: um tema global (~/.config/gtk-4.0/gtk.css)
-        # não pode tirar o preto e branco do app
+        # não pode trocar as cores do app
         Gtk.StyleContext.add_provider_for_display(tela, provedor, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
         self.provedor = provedor
         self.registrados += 1

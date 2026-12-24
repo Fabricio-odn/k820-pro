@@ -1,8 +1,7 @@
 """Acesso ao AK820 Pro pelo hidraw da interface 3 (canal de configuração).
 
 O teclado é achado pelo HID_ID no uevent, nunca por número fixo de hidraw.
-Só funciona pelo cabo: pelo dongle 2.4G (0c45:fdfd) o protocolo é outro e
-ainda não foi estudado.
+Pelo dongle 2.4 GHz (0c45:fdfd) o protocolo é outro: veja TecladoSemFio.
 """
 import fcntl
 import os
@@ -140,6 +139,21 @@ class Teclado:
                 pass
         time.sleep(PAUSA)
 
+    def bateria(self):
+        """Byte da carga: 1 a 100, ou 0xFF quando o teclado não dá a porcentagem."""
+        buf = bytearray(P.CABO_BATERIA)
+        try:
+            fcntl.ioctl(self.fd, HIDIOCSFEATURE(TAM_PACOTE), buf)
+            time.sleep(0.05)
+            resposta = bytearray(TAM_PACOTE)
+            resposta[0] = P.SF_PRESENCA
+            fcntl.ioctl(self.fd, HIDIOCGFEATURE(TAM_PACOTE), resposta)
+        except OSError as e:
+            raise ErroTeclado(t("O teclado não informou a bateria: {erro}", erro=e)) from None
+        if resposta[:2] != P.CABO_BATERIA[:2]:
+            raise ErroTeclado(t("O teclado não informou a bateria: {erro}", erro=resposta[:4].hex(" ")))
+        return resposta[3]
+
     def executar(self, sequencia):
         for pacote in sequencia:
             self.enviar(pacote)
@@ -213,13 +227,9 @@ class TecladoSemFio:
     def __exit__(self, *_):
         self.fechar()
 
-    def presente(self):
-        """True se o teclado responde pelo dongle (ligado no 2.4 GHz e acordado)."""
-        try:
-            self.enviar(P.SEM_FIO_PRESENCA, espera=0.8)
-            return True
-        except ErroTeclado:
-            return False
+    def bateria(self):
+        """Byte da carga: 1 a 100, ou 0 quando o teclado não a informa. Dormindo, dá ErroTeclado."""
+        return self.enviar(P.SEM_FIO_PRESENCA, espera=0.8)[3]
 
     def enviar(self, quadro: bytes, espera=ESPERA_ECO):
         if len(quadro) != P.SEM_FIO_TAM:

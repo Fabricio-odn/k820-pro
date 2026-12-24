@@ -6,6 +6,7 @@ from datetime import datetime
 from . import acoes as A
 from . import protocolo as P
 from . import servico as S
+from .bateria import Historico, texto_duracao
 from .atalhos import FILEIRA_F, GERAIS
 from .i18n import TRADUCOES, t
 from .dispositivo import ErroTeclado, achar_hidraw
@@ -32,7 +33,7 @@ def _hora(texto):
 
 APELIDOS = {"light": "luz", "colors": "cores", "key": "tecla", "keys": "teclas", "actions": "acoes",
             "screen": "tela", "settings": "ajustes", "clock": "relogio", "reset": "restaurar",
-            "shortcuts": "atalhos", "effects": "efeitos"}
+            "shortcuts": "atalhos", "battery": "bateria", "effects": "efeitos"}
 
 
 def montar_parser():
@@ -74,6 +75,7 @@ def montar_parser():
     sub.add_parser("restaurar", aliases=["reset"], help=t("volta o teclado ao padrão de fábrica"))
     sub.add_parser("atalhos", aliases=["shortcuts"], help=t("lista os atalhos de fábrica do teclado (Fn + tecla)"))
     sub.add_parser("efeitos", aliases=["effects"], help=t("lista os efeitos de iluminação"))
+    sub.add_parser("bateria", aliases=["battery"], help=t("mostra a carga da bateria"))
     sub.add_parser("info", help=t("mostra onde o teclado foi encontrado e o estado guardado"))
     return ap
 
@@ -110,6 +112,8 @@ def _executar(args):
         for comb, win, mac in FILEIRA_F:
             print(f"  {comb:<10} {t(win):<22} | {t(mac)}")
         return 0
+    if c == "bateria":
+        return _bateria()
     estado = Estado.carregar()
     if c == "teclas":
         for tec in TECLAS:
@@ -163,6 +167,26 @@ def _executar(args):
     elif c == "restaurar":
         S.restaurar(estado)
         print(t("Teclado restaurado"))
+    return 0
+
+
+def _bateria():
+    acordado, leitura = S.consultar()
+    if acordado is None and leitura is None:
+        achar_hidraw()  # sem nada ligado, dá o erro que explica o que fazer
+    if leitura is None:
+        raise ErroTeclado(t("O teclado não respondeu. Aperte uma tecla e tente de novo."))
+    if leitura.porcentagem is None:
+        print(t("No cabo: o teclado não informa a porcentagem. Por Bluetooth ele informa (Fn + Q).") if leitura.modo == "cabo"
+              else t("Pelo dongle o teclado não informa a carga. Por Bluetooth ele informa (Fn + Q)."))
+        return 0
+    print(t("bateria: {p}%", p=leitura.porcentagem))
+    historico = Historico.carregar()
+    historico.registrar(leitura)
+    resta = historico.segundos_restantes(leitura)
+    if resta is not None:
+        texto = "carga completa em cerca de {d}" if leitura.modo == "cabo" else "cerca de {d} de uso restante"
+        print(t(texto, d=texto_duracao(resta)))
     return 0
 
 

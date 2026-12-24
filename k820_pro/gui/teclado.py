@@ -20,7 +20,7 @@ ROTULOS = {
     "baixo": "↓", "direita": "→",
 }
 
-MARGEM = 8
+MARGEM = 16  # cabe o corpo do teclado em volta das teclas
 X0 = min(t.x for t in TECLAS)
 Y0 = min(t.y for t in TECLAS)
 LARGURA = max(t.x + t.largura for t in TECLAS) - X0
@@ -44,8 +44,8 @@ class Teclado(Gtk.DrawingArea):
         self.marcadas = set()
         self.versao = VERSOES["neutro"]
         self.tema = "escuro"
-        self.set_content_width(int(LARGURA * 0.55) + 2 * MARGEM)  # encolhe; o desenho se ajusta à largura
-        self.set_content_height(int(ALTURA * 0.55) + 2 * MARGEM)
+        self.set_content_width(int(LARGURA * 0.38) + 2 * MARGEM)  # encolhe; o desenho se ajusta à largura
+        self.set_content_height(int(ALTURA * 0.38) + 2 * MARGEM)
         self.set_hexpand(True)
         self.set_draw_func(self._desenhar)
         if interativo:

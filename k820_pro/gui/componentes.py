@@ -1,5 +1,5 @@
-"""Peças repetidas das páginas, no mesmo desenho do dazz-mouse: cabeçalho de página,
-título de seção, cartão, paleta de cores, deslizante de 0 a 5 e seletor segmentado."""
+"""Peças repetidas das páginas: cabeçalho de página,
+palco com painel lateral, título de seção, cartão, paleta de cores, deslizante de 0 a 5 e seletor segmentado."""
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -23,6 +23,15 @@ class Debounce:
         if self._pendente is not None:
             GLib.source_remove(self._pendente)
         self._pendente = GLib.timeout_add(self._atraso, self._vencer)
+
+    @property
+    def pendente(self):
+        return self._pendente is not None
+
+    def cancelar(self):
+        if self._pendente is not None:
+            GLib.source_remove(self._pendente)
+            self._pendente = None
 
     def disparar_agora(self):
         if self._pendente is not None:
@@ -72,15 +81,6 @@ def cartao(filho=None, espaco=10):
     return caixa
 
 
-def pagina_com_margens(conteudo, largura=1100):
-    clamp = Adw.Clamp(maximum_size=largura, child=conteudo)
-    clamp.set_margin_top(28)
-    clamp.set_margin_bottom(28)
-    clamp.set_margin_start(24)
-    clamp.set_margin_end(24)
-    return clamp
-
-
 def secao(titulo, filho, nota=None):
     caixa = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
     caixa.append(titulo_secao(titulo, nota))
@@ -88,21 +88,51 @@ def secao(titulo, filho, nota=None):
     return caixa
 
 
-class Colunas(Gtk.Box):
-    """Duas colunas que viram uma só em janela estreita (definir_empilhado)."""
+class Palco(Gtk.Box):
+    """Página de edição: o teclado (ou a tela) no centro, os controles à direita e, se houver,
+    uma faixa embaixo. Em janela estreita vira uma coluna só, que rola inteira."""
 
-    def __init__(self, esquerda, direita, largura_direita=380):
-        super().__init__(spacing=24)
-        self.esquerda, self.direita = esquerda, direita
-        esquerda.set_hexpand(True)
-        esquerda.set_valign(Gtk.Align.START)
-        direita.set_size_request(largura_direita, -1)
-        self.append(esquerda)
-        self.append(direita)
+    LARGURA_PAINEL = 304
+
+    def __init__(self, titulo, centro, faixa=None):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL)
+        self.titulo = Gtk.Label(label=titulo, xalign=0)
+        self.titulo.add_css_class("titulo-pagina")
+        self.subtitulo = Gtk.Label(xalign=0, wrap=True)
+        self.subtitulo.add_css_class("secundario")
+        self.topo = Gtk.Box(spacing=12)
+        textos = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
+        textos.append(self.titulo)
+        textos.append(self.subtitulo)
+        self.topo.append(textos)
+        meio = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, hexpand=True, vexpand=True)
+        meio.add_css_class("palco")
+        self._meio = meio
+        meio.append(self.topo)
+        centro.set_vexpand(True)
+        meio.append(centro)
+
+        self.painel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=22)
+        self.painel.add_css_class("conteudo-painel")
+        self._rolagem = Gtk.ScrolledWindow(child=self.painel, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        self._rolagem.set_hexpand(False)  # os deslizantes pedem largura; quem cresce é o palco
+        self._rolagem.add_css_class("painel")
+        self._corpo = Gtk.Box(vexpand=True)
+        self._corpo.append(meio)
+        self._corpo.append(self._rolagem)
+        self.append(self._corpo)
+        if faixa is not None:
+            faixa.add_css_class("faixa")
+            self.append(faixa)
+        self.definir_empilhado(False)
 
     def definir_empilhado(self, empilhado):
-        self.set_orientation(Gtk.Orientation.VERTICAL if empilhado else Gtk.Orientation.HORIZONTAL)
-        self.direita.set_size_request(-1 if empilhado else 380, -1)
+        self._corpo.set_orientation(Gtk.Orientation.VERTICAL if empilhado else Gtk.Orientation.HORIZONTAL)
+        self._rolagem.set_policy(Gtk.PolicyType.NEVER,
+                                 Gtk.PolicyType.NEVER if empilhado else Gtk.PolicyType.AUTOMATIC)
+        self._rolagem.set_size_request(-1 if empilhado else self.LARGURA_PAINEL, -1)
+        (self._meio.add_css_class if empilhado else self._meio.remove_css_class)("compacto")
+        (self._rolagem.add_css_class if empilhado else self._rolagem.remove_css_class)("embaixo")
 
 
 def amostra(cor, tamanho=24):
@@ -118,11 +148,11 @@ def amostra(cor, tamanho=24):
     return area
 
 
-class Paleta(Gtk.Box):
+class Paleta(Gtk.Grid):
     """Cores prontas, arco-íris e uma cor livre. ao_mudar(cor, arco_iris)."""
 
     def __init__(self, ao_mudar, com_arco_iris=True):
-        super().__init__(spacing=8)
+        super().__init__(column_spacing=8, row_spacing=8)
         self.ao_mudar = ao_mudar
         self.cor, self.arco_iris = (255, 0, 0), False
         self._botoes = []
@@ -132,17 +162,16 @@ class Paleta(Gtk.Box):
             b.add_css_class("amostra")
             b.connect("toggled", self._escolhida, cor, False)
             self._botoes.append((b, cor, False))
-            self.append(b)
         if com_arco_iris:
             b = Gtk.ToggleButton(child=_amostra_arco_iris(), tooltip_text=t("Arco-íris"))
             b.add_css_class("amostra")
             b.connect("toggled", self._escolhida, None, True)
             self._botoes.append((b, None, True))
-            self.append(b)
         self.livre = Gtk.ColorDialogButton(dialog=Gtk.ColorDialog(with_alpha=False),
                                            tooltip_text=t("Outra cor"), valign=Gtk.Align.CENTER)
         self.livre.connect("notify::rgba", self._livre_mudou)
-        self.append(self.livre)
+        for i, w in enumerate([b for b, _c, _a in self._botoes] + [self.livre]):
+            self.attach(w, i % 5, i // 5, 1, 1)
 
     def definir(self, cor, arco_iris=False):
         self._mudando = True
@@ -196,9 +225,11 @@ def escala(minimo, maximo, ao_mudar):
     return e
 
 
-def segmentado(opcoes, ao_mudar):
+def segmentado(opcoes, ao_mudar, vertical=False):
     """Seletor segmentado (Adw.ToggleGroup). opcoes: [(chave, rótulo)]; ao_mudar(chave)."""
     grupo = Adw.ToggleGroup(homogeneous=True)
+    if vertical:
+        grupo.set_orientation(Gtk.Orientation.VERTICAL)
     for chave, rotulo in opcoes:
         grupo.add(Adw.Toggle(name=chave, label=rotulo))
     grupo.connect("notify::active-name", lambda g, _p: g.get_active_name() and ao_mudar(g.get_active_name()))

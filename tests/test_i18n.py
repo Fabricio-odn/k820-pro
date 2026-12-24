@@ -27,9 +27,26 @@ def _textos_de_dados():
         yield "atalhos", mac
     for _l, texto in LUZES:
         yield "atalhos", texto
+    yield from (("cli", x) for x in ("carga completa em cerca de {d}", "cerca de {d} de uso restante"))
+    yield from (("bateria", x) for x in ("Ligado no cabo", "Em uso, por Bluetooth", "Em uso, sem cabo"))
+    yield from _textos_da_interface()
     yield from (("efeitos", e) for e in protocolo.EFEITOS)
     yield from (("direcoes", d) for d in protocolo.DIRECOES)
     yield from (("multimidia", m) for m in acoes.MULTIMIDIA)
+
+
+def _textos_da_interface():
+    try:
+        from k820_pro.gui.janela import PROXIMO_TEMA, SECOES
+        from k820_pro.gui.paginas.ajustes import CONEXOES, NIVEIS
+    except (ImportError, ValueError):  # sem GTK
+        return
+    yield from (("secoes", s[1]) for s in SECOES)
+    yield from (("temas", dica) for _icone, dica in PROXIMO_TEMA.values())
+    yield from (("niveis", uso) for _n, _ms, uso in NIVEIS)
+    for nome, texto in CONEXOES:
+        yield "conexoes", nome
+        yield "conexoes", texto
 
 
 def test_tudo_traduzido():

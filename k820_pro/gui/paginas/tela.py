@@ -10,7 +10,7 @@ from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
 from ... import protocolo as P  # noqa: E402
 from ... import servico as S  # noqa: E402
 from ...i18n import t  # noqa: E402
-from ..componentes import Colunas, cabecalho_pagina, cartao, secao, segmentado  # noqa: E402
+from ..componentes import Palco, secao, segmentado  # noqa: E402
 
 
 def textura_rgb565(dados):
@@ -23,28 +23,26 @@ def textura_rgb565(dados):
     return Gdk.MemoryTexture.new(lado, lado, Gdk.MemoryFormat.R8G8B8, GLib.Bytes.new(bytes(rgb)), lado * 3)
 
 
-class PaginaTela(Gtk.Box):
+class PaginaTela(Palco):
     def __init__(self, janela):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=20)
         self.janela = janela
         self.arquivo = None
         self._quadros, self._animacao = [], 0
-        self.append(cabecalho_pagina(t("Tela"), t("Até 140 quadros. Leva uns 20 segundos.")))
-
         self.previa = Gtk.Picture(content_fit=Gtk.ContentFit.CONTAIN, width_request=256, height_request=256,
                                   halign=Gtk.Align.CENTER, can_shrink=True)
-        moldura = Gtk.Box(halign=Gtk.Align.CENTER)
+        moldura = Gtk.Box(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
         moldura.add_css_class("moldura-tela")
         moldura.append(self.previa)
         self.legenda = Gtk.Label(label=t("Nenhum arquivo escolhido"))
         self.legenda.add_css_class("secundario")
         self.legenda.add_css_class("caption")
-        caixa = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        caixa = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, valign=Gtk.Align.CENTER)
         caixa.append(moldura)
         caixa.append(self.legenda)
-        esquerda = cartao(caixa)
+        super().__init__(t("Tela"), caixa)
+        self.subtitulo.set_label(t("Até 140 quadros. Leva uns 20 segundos."))
 
-        direita = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=22)
+        direita = self.painel
         escolher = Gtk.Button(label=t("Escolher arquivo…"))
         escolher.connect("clicked", lambda *_: self._escolher())
         direita.append(secao(t("Imagem ou GIF"), escolher))
@@ -65,8 +63,6 @@ class PaginaTela(Gtk.Box):
         self.aviso_cabo.add_css_class("secundario")
         direita.append(self.aviso_cabo)
         self._modo = None
-        self.colunas = Colunas(esquerda, direita, 340)
-        self.append(self.colunas)
 
     def teclados(self):
         return []
@@ -76,9 +72,6 @@ class PaginaTela(Gtk.Box):
         self._modo = modo
         self.aviso_cabo.set_visible(modo == "dongle")
         self.enviar.set_sensitive(bool(self._quadros) and modo != "dongle")
-
-    def definir_empilhado(self, empilhado):
-        self.colunas.definir_empilhado(empilhado)
 
     def ao_sair(self):
         pass
