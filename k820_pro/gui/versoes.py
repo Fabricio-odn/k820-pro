@@ -1,6 +1,7 @@
 """Versões (cores) do AK820 Pro para o desenho do teclado na interface.
 
-As cores são aproximações das fotos oficiais da Ajazz. Só mudam o desenho; a luz
+As cores são aproximações das fotos oficiais da Ajazz; as da cinza e amarelo vêm de um
+teclado de verdade, fotografado. Só mudam o desenho; a luz
 e o GIF continuam com as próprias cores. Sem GTK, para poder ser testado.
 """
 from dataclasses import dataclass
@@ -21,6 +22,8 @@ class Versao:
     texto_mod: tuple
     texto_destaque: tuple
     teclas_destaque: frozenset
+    escuras: frozenset = frozenset()   # escuras só nesta versão
+    claras: frozenset = frozenset()    # modificadoras que nesta versão são claras
 
 
 MODIFICADORAS = frozenset({
@@ -34,9 +37,10 @@ _CLARO = _hex("#EBEBEB")
 VERSOES = {
     "neutro": Versao("Neutro", None, _hex("#28282E"), _hex("#28282E"), _hex("#28282E"),
                      _CLARO, _CLARO, _CLARO, frozenset()),
-    "cinza-amarelo": Versao("Cinza e amarelo", _hex("#2E2F33"), _hex("#C9CACC"), _hex("#5A5C62"),
-                            _hex("#F2C230"), _hex("#26272B"), _hex("#F0F0F0"), _hex("#26272B"),
-                            frozenset({"esc", "enter"})),
+    "cinza-amarelo": Versao("Cinza e amarelo", _hex("#1B1C1F"), _hex("#B9B2A5"), _hex("#6B6C6B"),
+                            _hex("#FFB200"), _hex("#1B1B1D"), _hex("#0C0C0D"), _hex("#1B1B1D"),
+                            frozenset({"esc", "enter", "espaco"}),
+                            escuras=frozenset({"f5", "f6", "f7", "f8"}), claras=frozenset({"grave"})),
     "branco-roxo": Versao("Branco e roxo", _hex("#EEEEF2"), _hex("#FFFFFF"), _hex("#C9B8EC"),
                           _hex("#8E6CCF"), _hex("#3B2E5A"), _hex("#3B2E5A"), _hex("#FFFFFF"),
                           frozenset({"esc", "enter"})),
@@ -51,7 +55,7 @@ def cor_da_tecla(versao: Versao, nome: str):
     """(fundo, texto) da tecla nesta versão. Destaque tem prioridade sobre modificadora."""
     if nome in versao.teclas_destaque:
         return versao.destaque, versao.texto_destaque
-    if nome in MODIFICADORAS:
+    if nome in versao.escuras or (nome in MODIFICADORAS and nome not in versao.claras):
         return versao.modificadora, versao.texto_mod
     return versao.alfa, versao.texto_alfa
 
@@ -68,15 +72,22 @@ def cor_de_selecao(fundo):
     """Contorno de tecla selecionada ou marcada: preto ou branco, o que contrastar mais
     com o fundo da tecla, para aparecer em qualquer versão, tema e cor de luz."""
     escuro, claro = (0x0E, 0x0E, 0x10), (0xFF, 0xFF, 0xFF)
-    lf = _luminancia(fundo)
-    contraste = lambda c: (max(lf, _luminancia(c)) + 0.05) / (min(lf, _luminancia(c)) + 0.05)
-    return max((escuro, claro), key=contraste)
+    return max((escuro, claro), key=lambda c: _contraste(fundo, c))
+
+
+def _contraste(a, b):
+    la, lb = _luminancia(a), _luminancia(b)
+    return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
 
 
 def cor_texto_bloqueado(fundo, texto):
-    """Texto de tecla que não pode ser mexida (Fn): o texto da versão a meio caminho
-    do fundo, apagado mas ainda legível."""
-    return tuple(round(t + (f - t) * 0.45) for t, f in zip(texto, fundo))
+    """Texto de tecla que não pode ser mexida (Fn): o texto da versão puxado para o fundo,
+    apagado até onde ainda dá para ler (contraste de 2,5)."""
+    for parte in range(45, 0, -5):
+        cor = tuple(round(t + (f - t) * parte / 100) for t, f in zip(texto, fundo))
+        if _contraste(fundo, cor) >= 2.5:
+            break
+    return cor
 
 
 def fundo_da_tecla(versao: Versao, nome: str, cores: dict):

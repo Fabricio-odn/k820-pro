@@ -263,7 +263,7 @@ O código:
 | `k820_pro/bateria.py`, `bluetooth.py` | leem a carga e estimam o tempo |
 | `k820_pro/cli.py` | linha de comando |
 | `k820_pro/perfis.py`, `teste_teclas.py` | perfis salvos no computador e a lógica do teste de teclas |
-| `k820_pro/gui/` | interface: janela, páginas, componentes, temas e o modelo 3D (`modelo3d.py`, `teclado3d.py`) |
+| `k820_pro/gui/` | interface: janela, páginas, componentes, temas e o modelo 3D (`modelo3d.py`, `teclado3d.py`, `shaders3d.py`, `legendas3d.py`) |
 | `k820_pro/i18n.py` | traduções |
 
 ## Para quem quer contribuir

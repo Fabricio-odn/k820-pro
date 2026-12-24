@@ -263,7 +263,7 @@ The code:
 | `k820_pro/bateria.py`, `bluetooth.py` | read the charge and estimate the time |
 | `k820_pro/cli.py` | command line |
 | `k820_pro/perfis.py`, `teste_teclas.py` | profiles saved on the computer and the key test logic |
-| `k820_pro/gui/` | the app: window, pages, components, themes and the 3D model (`modelo3d.py`, `teclado3d.py`) |
+| `k820_pro/gui/` | the app: window, pages, components, themes and the 3D model (`modelo3d.py`, `teclado3d.py`, `shaders3d.py`, `legendas3d.py`) |
 | `k820_pro/i18n.py` | translations |
 
 ## Contributing

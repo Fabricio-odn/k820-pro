@@ -10,9 +10,11 @@ def test_cinco_versoes_na_ordem():
 
 def test_tipos_de_tecla():
     v = VERSOES["cinza-amarelo"]
-    assert cor_da_tecla(v, "esc")[0] == (0xF2, 0xC2, 0x30)
-    assert cor_da_tecla(v, "a")[0] == (0xC9, 0xCA, 0xCC)
-    assert cor_da_tecla(v, "tab")[0] == (0x5A, 0x5C, 0x62)
+    assert cor_da_tecla(v, "esc")[0] == (0xFF, 0xB2, 0x00)
+    assert cor_da_tecla(v, "a")[0] == (0xB9, 0xB2, 0xA5)
+    assert cor_da_tecla(v, "tab")[0] == (0x6B, 0x6C, 0x6B)
+    assert cor_da_tecla(v, "f6")[0] == v.modificadora and cor_da_tecla(v, "grave")[0] == v.alfa
+    assert cor_da_tecla(v, "espaco")[0] == v.destaque
 
 
 def _luminancia(rgb):
@@ -38,7 +40,7 @@ def test_toda_versao_traduzida():
 def test_cor_de_luz_tem_prioridade():
     v = VERSOES["cinza-amarelo"]
     assert fundo_da_tecla(v, "esc", {"esc": (1, 2, 3)}) == (1, 2, 3)
-    assert fundo_da_tecla(v, "esc", {}) == (0xF2, 0xC2, 0x30)
+    assert fundo_da_tecla(v, "esc", {}) == (0xFF, 0xB2, 0x00)
 
 
 def test_preferencia_aceita_as_versoes(tmp_path):

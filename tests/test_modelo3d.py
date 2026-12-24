@@ -41,7 +41,8 @@ def test_teclado_cabe_na_vista_em_qualquer_angulo():
             for x in M.CORPO_X:
                 for z in M.CORPO_Z:
                     for y in (-M.CORPO_ALTURA, M.BOTAO_ALTURA):
-                        cx, cy, cz, cw = (m[l] * x + m[l + 4] * y + m[l + 8] * z + m[l + 12] for l in range(4))
+                        px, py, pz = M.inclinar((x, y, z))
+                        cx, cy, cz, cw = (m[l] * px + m[l + 4] * py + m[l + 8] * pz + m[l + 12] for l in range(4))
                         assert cw > 0 and max(abs(cx), abs(cy), abs(cz)) <= cw
 
 
@@ -53,3 +54,28 @@ def test_camera_limita_a_elevacao_e_volta():
     assert c.elevacao == M.Camera.ELEVACAO[0]
     c.voltar()
     assert (c.giro, c.elevacao) == M.Camera.PADRAO
+
+
+def test_teclas_cabem_nos_recortes_da_moldura():
+    furos, f = M.recortes(), M.FOLGA_BASE
+    for tec in TECLAS:
+        assert any(a <= tec.x - f and tec.x + tec.largura + f <= b and c <= tec.y - f and tec.y + tec.altura + f <= d
+                   for a, b, c, d in furos), tec.nome
+
+
+def test_teclado_apoia_na_mesa():
+    """O fundo da carcaça, depois de inclinado, fica rente à mesa e nada passa para baixo dela."""
+    _m, vs = _vertices()
+    alturas = [M.inclinar(v[:3])[1] for v in vs if int(v[6]) != M.MESA]
+    assert math.isclose(min(alturas), M.MESA_Y, abs_tol=0.6)
+
+
+def test_toda_tecla_tem_legenda_menos_o_espaco():
+    from k820_pro.gui.legendas3d import ESCALA, legendas
+    sup = legendas()
+    dados, passo = bytes(sup.get_data()), sup.get_stride()
+    for tec in TECLAS:
+        x0, x1 = (int((v - M.CORPO_X[0]) * ESCALA) for v in (tec.x, tec.x + tec.largura))
+        z0, z1 = (int((v - M.CORPO_Z[0]) * ESCALA) for v in (tec.y, tec.y + tec.altura))
+        tem = any(any(dados[z * passo + x0:z * passo + x1]) for z in range(z0, z1))
+        assert tem == (tec.nome != "espaco"), tec.nome

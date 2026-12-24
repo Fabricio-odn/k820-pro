@@ -20,6 +20,8 @@ DEPTH_ATTACHMENT, DEPTH_COMPONENT24, FRAMEBUFFER_COMPLETE = 0x8D00, 0x81A6, 0x8C
 FRAMEBUFFER_BINDING, MAX_TEXTURE_SIZE = 0x8CA6, 0x0D33
 DEPTH_TEST, BLEND, CULL_FACE = 0x0B71, 0x0BE2, 0x0B44
 ONE, ONE_MINUS_SRC_ALPHA = 1, 0x0303
+DEPTH_COMPONENT, LEQUAL = 0x1902, 0x0203
+TEXTURE_COMPARE_MODE, TEXTURE_COMPARE_FUNC, COMPARE_REF_TO_TEXTURE = 0x884C, 0x884D, 0x884E
 COLOR_BUFFER_BIT, DEPTH_BUFFER_BIT = 0x4000, 0x0100
 
 _U, _I, _F, _P = c_uint, c_int, c_float, c_void_p
@@ -30,7 +32,7 @@ _ASSINATURAS = {
     "LinkProgram": (None, _U), "GetProgramiv": (None, _U, _U, _P), "GetProgramInfoLog": (None, _U, _I, _P, _P),
     "UseProgram": (None, _U), "DeleteProgram": (None, _U), "GetUniformLocation": (_I, _U, c_char_p),
     "Uniform1i": (None, _I, _I), "Uniform1f": (None, _I, _F),
-    "Uniform3f": (None, _I, _F, _F, _F),
+    "Uniform2f": (None, _I, _F, _F), "Uniform3f": (None, _I, _F, _F, _F),
     "Uniform4f": (None, _I, _F, _F, _F, _F), "UniformMatrix4fv": (None, _I, _I, c_ubyte, _P),
     "GenVertexArrays": (None, _I, _P), "BindVertexArray": (None, _U), "DeleteVertexArrays": (None, _I, _P),
     "GenBuffers": (None, _I, _P), "BindBuffer": (None, _U, _U), "DeleteBuffers": (None, _I, _P),
@@ -56,7 +58,7 @@ class ErroGL(RuntimeError):
 def cabecalho(contexto):
     """Primeiras linhas dos shaders, conforme o contexto seja OpenGL ES ou OpenGL."""
     if contexto.get_use_es():
-        return "#version 300 es\nprecision highp float;\nprecision highp int;\n"
+        return "#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2DShadow;\n"
     return "#version 150\n"
 
 
